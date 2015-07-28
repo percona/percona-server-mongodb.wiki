@@ -14,25 +14,25 @@ This document describes two things:
 
 ### Checkout Repositories
 
-To begin, clone [Tokutek/ft-index](http://github.com/Tokutek/ft-index), [Tokutek/jemalloc](http://github.com/Tokutek/jemalloc) and [Tokutek/tokumxse](http://github.com/Tokutek/tokumxse):
+To begin, clone [percona/PerconaFT](http://github.com/percona/PerconaFT), [percona/jemalloc](http://github.com/percona/jemalloc) and [percona/percona-server-mongodb](http://github.com/percona/percona-server-mongodb):
 
-    git clone git@github.com:Tokutek/ft-index
-    git clone git@github.com:Tokutek/jemalloc
-    git clone git@github.com:Tokutek/tokumxse
+    git clone git@github.com:percona/PerconaFT
+    git clone git@github.com:percona/jemalloc
+    git clone git@github.com:percona/percona-server-mongodb
 
 Alternatively, use:
 
-    git clone https://github.com/Tokutek/ft-index.git
-    git clone https://github.com/Tokutek/jemalloc.git
-    git clone https://github.com/Tokutek/tokumxse.git
+    git clone https://github.com/percona/PerconaFT.git
+    git clone https://github.com/percona/jemalloc.git
+    git clone https://github.com/percona/percona-server-mongodb.git
 
 Now select the relevant git branch or git tag for each repo.  Note: Most git branches are expected to be in flux and possibly unstable.  Stable builds can be created from Release and Release Candidate tags that should match across the above repositories.  To create one of these stable builds check out the most recent stable tag for each repo, for example:
 
 ```sh
-cd tokumxse 
+cd percona-server-mongodb 
 git checkout tokumxse-1.0.0-rc.4 
 cd ..
-cd ft-index
+cd PerconaFT
 git checkout tokumxse-1.0.0-rc.4
 cd ..
 cd jemalloc 
@@ -45,7 +45,7 @@ cd ..
 First, create a symlink for `jemalloc` inside the fractal tree directory tree.
 
 ```sh
-cd ft-index
+cd PerconaFT
 ln -s $PWD/../jemalloc third_party/
 cd ..
 ```
@@ -55,7 +55,7 @@ Now create the build environment for the fractal tree.  You can create either a 
    1. For a debug build:
 
       ```sh
-      cd ft-index
+      cd PerconaFT
       mkdir dbg
       cd dbg
       cmake \
@@ -71,7 +71,7 @@ Now create the build environment for the fractal tree.  You can create either a 
    2. For a release build:
 
       ```sh
-      cd ft-index
+      cd PerconaFT
       mkdir opt
       cd opt
       cmake \
@@ -86,20 +86,20 @@ Now create the build environment for the fractal tree.  You can create either a 
 
 ###Symlink the Fractal Tree
 
-Next, make a symlink from inside the `tokumxse` repo to our chosen "install directory" where the recently built `ft-index` libraries live:
+Next, make a symlink from inside the `percona-server-mongodb` repo to our chosen "install directory" where the recently built `PerconaFT` libraries live:
 
    1. For a debug build:
 
       ```sh
-      cd tokumxse
-      ln -s $PWD/../ft-index/dbg/install src/third_party/tokuft
+      cd percona-server-mongodb 
+      ln -s $PWD/../PerconaFT/dbg/install src/third_party/tokuft
       ```
 
    2. For a release build:
 
       ```sh
-      cd tokumxse
-      ln -s $PWD/../ft-index/opt/install src/third_party/tokuft
+      cd percona-server-mongodb 
+      ln -s $PWD/../PerconaFT/opt/install src/third_party/tokuft
       ```
 
 ### Build MXSE with SCons
@@ -134,11 +134,11 @@ You can also run some javascript tests with `smoke.py` once `mongod`, `mongos`, 
    python buildscripts/smoke.py --storageEngine=tokuft jsCore
    ```
 
-   Apart from `jsCore` you can also run other suites, refer to [this map](https://github.com/Tokutek/tokumxse/blob/b84f79c259a7db416e1b01f673c20b7e35a2ca7d/buildscripts/smoke.py#L912-L938) for all of them.
+   Apart from `jsCore` you can also run other suites, refer to [this map](https://github.com/percona/percona-server-mongodb/blob/b84f79c259a7db416e1b01f673c20b7e35a2ca7d/buildscripts/smoke.py#L912-L938) for all of them.
 
 ## Merging Upstream Changes
 
-Upstream MongoDB manages multi-version development by maintaining separate branches for each stable minor version (`v2.4`, `v2.6`, `v3.0`), as well as an active development branch (`master`), and they `cherry-pick` any changes that need to hit multiple branches.  We do the same for `master` and `v3.0`.  About once a day, check for upstream changes (on branches [`master`](https://github.com/mongodb/mongo/commits/master) and [`v3.0`](https://github.com/mongodb/mongo/commits/v3.0)), and if there are some, go ahead and merge them to [`tokumxse`](https://github.com/Tokutek/tokumxse):
+Upstream MongoDB manages multi-version development by maintaining separate branches for each stable minor version (`v2.4`, `v2.6`, `v3.0`), as well as an active development branch (`master`), and they `cherry-pick` any changes that need to hit multiple branches.  We do the same for `master` and `v3.0`.  About once a day, check for upstream changes (on branches [`master`](https://github.com/mongodb/mongo/commits/master) and [`v3.0`](https://github.com/mongodb/mongo/commits/v3.0)), and if there are some, go ahead and merge them to [`percona-server-mongodb `](https://github.com/percona/percona-server-mongodb ):
 
 1. If you haven't set it up already, create an `upstream` remote in your git checkout of `tokumxse`:
 
@@ -181,4 +181,4 @@ Upstream MongoDB manages multi-version development by maintaining separate branc
    next id to use:28620
    ```
 
-   In this case, this means that upstream, they've added a new assert id that conflicts with one we had already.  To avoid conflicts, we should change ours, so in the above example, you'd go to `tokuft_init.cpp` and change `28610` to `28620`.  Then commit the change on either `master` or `v3.0`, and make sure you cherry-pick it to the other branch as well.  For example, this particular conflict was fixed by [this commit on `master`](https://github.com/Tokutek/tokumxse/commit/b84f79c259a7db416e1b01f673c20b7e35a2ca7d) and [this commit on `v3.0`](https://github.com/Tokutek/tokumxse/commit/50b6b970c87a85be790d12db712ded4a38b1bd53).
+   In this case, this means that upstream, they've added a new assert id that conflicts with one we had already.  To avoid conflicts, we should change ours, so in the above example, you'd go to `tokuft_init.cpp` and change `28610` to `28620`.  Then commit the change on either `master` or `v3.0`, and make sure you cherry-pick it to the other branch as well.  For example, this particular conflict was fixed by [this commit on `master`](https://github.com/percona/percona-server-mongodb/commit/b84f79c259a7db416e1b01f673c20b7e35a2ca7d) and [this commit on `v3.0`](https://github.com/percona/percona-server-mongodb/commit/50b6b970c87a85be790d12db712ded4a38b1bd53).
