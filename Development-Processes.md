@@ -102,9 +102,9 @@ Next, make a symlink from inside the `percona-server-mongodb` repo to our chosen
       ln -s $PWD/../PerconaFT/opt/install src/third_party/tokuft
       ```
 
-### Build MXSE with SCons
+### Build Percona Server for MongoDB with SCons
 
-Finally, invoke `scons` from inside the tokumxse repo with the following options;
+Finally, invoke `scons` from inside the percona-server-mongodb repo with the following options;
 
 NOTE: For TokuMX-SE release candidates 4 and lower need to use this SCons line to build:
 
@@ -118,9 +118,21 @@ NOTE: Mongo has removed the above option for adding extra directories for linkin
    scons CPPPATH=$PWD/src/third_party/tokuft/include LIBPATH=$PWD/src/third_party/tokuft/lib --tokuft --allocator=jemalloc mongod mongos mongo
    ```
 
+NOTE: To build any version of Percona Server for MongoDB use `--PerconaFT` argument instead of `--tokuft` used for previous versions:
+
+   ```sh
+   scons CPPPATH=$PWD/src/third_party/tokuft/include LIBPATH=$PWD/src/third_party/tokuft/lib --PerconaFT --allocator=jemalloc mongod mongos mongo
+   ```
+
+NOTE: To build Percona Server for MongoDB with audit logging support add `--audit` argument to `scons` command line:
+
+   ```sh
+   scons CPPPATH=$PWD/src/third_party/tokuft/include LIBPATH=$PWD/src/third_party/tokuft/lib --PerconaFT --audit --allocator=jemalloc mongod mongos mongo
+   ```
+
    If you like, you can add `--dbg=[on|off] --opt=[on|off]` or `-jN` to `scons`.  `--mute` is also quite nice.
 
-### Testing MXSE
+### Testing Percona Server for MongoDB
 
 You can run some C++ unit tests with scons:
 
@@ -140,7 +152,7 @@ You can also run some javascript tests with `smoke.py` once `mongod`, `mongos`, 
 
 Upstream MongoDB manages multi-version development by maintaining separate branches for each stable minor version (`v2.4`, `v2.6`, `v3.0`), as well as an active development branch (`master`), and they `cherry-pick` any changes that need to hit multiple branches.  We do the same for `master` and `v3.0`.  About once a day, check for upstream changes (on branches [`master`](https://github.com/mongodb/mongo/commits/master) and [`v3.0`](https://github.com/mongodb/mongo/commits/v3.0)), and if there are some, go ahead and merge them to [`percona-server-mongodb `](https://github.com/percona/percona-server-mongodb ):
 
-1. If you haven't set it up already, create an `upstream` remote in your git checkout of `tokumxse`:
+1. If you haven't set it up already, create an `upstream` remote in your git checkout of `percona-server-mongodb`:
 
    ```sh
    git remote add upstream https://github.com/mongodb/mongo
