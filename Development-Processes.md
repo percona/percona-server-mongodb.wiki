@@ -143,7 +143,7 @@ You can run some C++ unit tests with scons:
 You can also run some javascript tests with `smoke.py` once `mongod`, `mongos`, and `mongo` are built:
 
    ```sh
-   python buildscripts/smoke.py --storageEngine=tokuft jsCore
+   python buildscripts/smoke.py --storageEngine=PerconaFT jsCore
    ```
 
    Apart from `jsCore` you can also run other suites, refer to [this map](https://github.com/percona/percona-server-mongodb/blob/b84f79c259a7db416e1b01f673c20b7e35a2ca7d/buildscripts/smoke.py#L912-L938) for all of them.
